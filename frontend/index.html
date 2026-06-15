@@ -1,0 +1,772 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings Configuration Console</title>
+    <style>
+        :root {
+            --ink: #1a2433;
+            --muted: #627084;
+            --panel: #ffffff;
+            --line: #d9e1ec;
+            --soft: #fbfdff;
+            --metric: #f8fbff;
+            --teal: #0f9f8f;
+            --blue: #276ef1;
+            --coral: #f05d5e;
+            --amber: #f4a62a;
+            --bg: #eef3f8;
+            --panel-rgb: 255, 255, 255;
+            --line-rgb: 217, 225, 236;
+            --shadow: rgba(28, 40, 60, 0.14);
+            --glow-one: rgba(15, 159, 143, 0.18);
+            --glow-two: rgba(240, 93, 94, 0.16);
+            --canvas-start: #f8fbff;
+        }
+        body[data-theme="ocean"] {
+            --ink: #102a43; --muted: #557086; --panel: #ffffff; --line: #c7dceb;
+            --soft: #f3fbff; --metric: #eef9ff; --teal: #00897b; --blue: #147bd1;
+            --coral: #ef6c5b; --amber: #e0a11b; --bg: #dff3fb;
+            --panel-rgb: 255,255,255; --line-rgb: 199,220,235;
+            --shadow: rgba(13,60,90,0.15); --glow-one: rgba(0,137,123,0.23);
+            --glow-two: rgba(20,123,209,0.18); --canvas-start: #f6fdff;
+        }
+        body[data-theme="sunset"] {
+            --ink: #342326; --muted: #76636a; --panel: #fffafa; --line: #ead5cf;
+            --soft: #fff7f3; --metric: #fff5ed; --teal: #088f8f; --blue: #6a5acd;
+            --coral: #e85d75; --amber: #f09a2a; --bg: #fde9df;
+            --panel-rgb: 255,250,250; --line-rgb: 234,213,207;
+            --shadow: rgba(96,49,38,0.16); --glow-one: rgba(232,93,117,0.2);
+            --glow-two: rgba(240,154,42,0.22); --canvas-start: #fffaf5;
+        }
+        body[data-theme="dark"] {
+            --ink: #edf4ff; --muted: #aebbd0; --panel: #172033; --line: #2c3a52;
+            --soft: #202b42; --metric: #1d2940; --teal: #2dd4bf; --blue: #79a7ff;
+            --coral: #ff7a90; --amber: #ffd166; --bg: #0d1320;
+            --panel-rgb: 23,32,51; --line-rgb: 44,58,82;
+            --shadow: rgba(0,0,0,0.28); --glow-one: rgba(45,212,191,0.18);
+            --glow-two: rgba(121,167,255,0.14); --canvas-start: #121b2d;
+        }
+        body[data-theme="galaxy"] {
+            --ink: #f7f3ff; --muted: #c6b9df; --panel: #171225; --line: #493466;
+            --soft: #241936; --metric: #211631; --teal: #39e7d0; --blue: #9b7cff;
+            --coral: #ff68b3; --amber: #ffd166; --bg: #090612;
+            --panel-rgb: 23,18,37; --line-rgb: 73,52,102;
+            --shadow: rgba(0,0,0,0.34); --glow-one: rgba(155,124,255,0.28);
+            --glow-two: rgba(255,104,179,0.2); --canvas-start: #150b2b;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Inter, 'Segoe UI', Arial, sans-serif;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at 8% 10%, rgba(255,255,255,0.45) 0 1px, transparent 2px),
+                radial-gradient(circle at 32% 28%, rgba(255,255,255,0.35) 0 1px, transparent 2px),
+                radial-gradient(circle at 68% 18%, rgba(255,255,255,0.38) 0 1px, transparent 2px),
+                radial-gradient(circle at 78% 76%, rgba(255,255,255,0.32) 0 1px, transparent 2px),
+                radial-gradient(circle at 18% 82%, rgba(255,255,255,0.28) 0 1px, transparent 2px),
+                radial-gradient(circle at 12% 18%, var(--glow-one), transparent 28%),
+                radial-gradient(circle at 84% 12%, var(--glow-two), transparent 24%),
+                linear-gradient(135deg, var(--canvas-start), var(--bg));
+            transition: background 180ms ease, color 180ms ease;
+        }
+        button, input, select { font: inherit; }
+        button {
+            border: 0; border-radius: 8px; padding: 10px 14px;
+            color: white; background: linear-gradient(135deg, var(--blue), var(--coral));
+            cursor: pointer; box-shadow: 0 8px 20px var(--glow-one); transition: filter 120ms;
+        }
+        button:hover { filter: brightness(0.93); }
+        button:active { filter: brightness(0.85); }
+        .shell { width: min(1200px, calc(100% - 32px)); margin: 24px auto; }
+        .login-panel, .app-panel {
+            background: rgba(var(--panel-rgb), 0.9);
+            border: 1px solid rgba(var(--line-rgb), 0.9);
+            border-radius: 12px;
+            box-shadow: 0 24px 70px var(--shadow);
+        }
+        .login-panel {
+            display: grid; gap: 18px; max-width: 620px;
+            margin: 8vh auto; padding: 34px;
+        }
+        .brand-block, .topbar, .section-head, .user-chip, .theme-row {
+            display: flex; align-items: center; justify-content: space-between; gap: 16px;
+        }
+        .brand-block { justify-content: flex-start; }
+        .theme-row { justify-content: flex-end; color: var(--muted); font-size: 13px; font-weight: 800; }
+        .logo-mark {
+            display: grid; place-items: center; width: 58px; height: 58px;
+            border-radius: 12px; color: white; font-weight: 800; font-size: 18px;
+            background: linear-gradient(135deg, var(--teal), var(--blue), var(--coral));
+            box-shadow: 0 0 28px var(--glow-one);
+        }
+        .eyebrow { margin: 0 0 4px; color: var(--teal); font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; }
+        h1, h2, h3, p { margin-top: 0; }
+        h1 { margin-bottom: 0; font-size: 32px; }
+        h2 { margin-bottom: 0; font-size: 26px; }
+        h3 { font-size: 16px; margin-bottom: 12px; }
+        .intro { color: var(--muted); line-height: 1.6; }
+        .login-form { display: grid; gap: 14px; }
+        label { display: grid; gap: 7px; color: var(--muted); font-size: 13px; font-weight: 700; }
+        input {
+            width: 100%; border: 1px solid var(--line); border-radius: 8px;
+            padding: 12px; color: var(--ink); background: var(--soft);
+            transition: border-color 120ms;
+        }
+        input:focus { outline: none; border-color: var(--blue); }
+        select {
+            border: 1px solid var(--line); border-radius: 8px;
+            padding: 9px 30px 9px 11px; color: var(--ink); background: var(--soft); cursor: pointer;
+        }
+        .hint { color: var(--muted); font-size: 13px; margin-bottom: 0; }
+        .hidden { display: none !important; }
+        .app-panel { padding: 24px; }
+        .topbar { padding-bottom: 18px; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
+        .user-chip { justify-content: flex-end; color: var(--muted); font-weight: 800; gap: 12px; }
+        .user-chip button, #refreshBtn { background: rgba(var(--panel-rgb),0.6); color: var(--ink); border: 1px solid var(--line); box-shadow: none; font-size: 13px; padding: 8px 14px; }
+        .user-chip button:hover, #refreshBtn:hover { background: var(--soft); }
+        .metrics { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 20px; }
+        .metrics article { border-left: 5px solid var(--teal); border-radius: 10px; padding: 18px 16px; background: var(--metric); }
+        .metrics article:nth-child(2) { border-color: var(--blue); }
+        .metrics article:nth-child(3) { border-color: var(--amber); }
+        .metrics article:nth-child(4) { border-color: var(--coral); }
+        .metrics article:nth-child(5) { border-color: var(--blue); }
+        .metrics span { display: block; font-size: 32px; font-weight: 850; line-height: 1.1; }
+        .metrics p { margin-bottom: 0; color: var(--muted); font-size: 13px; margin-top: 4px; }
+        .workspace { display: grid; grid-template-columns: 280px 1fr; gap: 18px; }
+        .side-panel, .main-grid, .audit-section, .request-section {
+            border: 1px solid var(--line); border-radius: 10px; padding: 16px; background: rgba(var(--panel-rgb),0.8);
+        }
+        .list { display: grid; gap: 10px; margin-bottom: 20px; }
+        .list-item { border: 1px solid var(--line); border-radius: 8px; padding: 12px; background: var(--soft); }
+        .list-item strong { display: block; margin-bottom: 3px; font-size: 14px; }
+        .list-item span { color: var(--muted); font-size: 12px; }
+        .list-item p { margin: 4px 0 0; color: var(--muted); font-size: 12px; line-height: 1.4; }
+        .compact .list-item { border-left: 4px solid var(--amber); }
+        .section-head { margin-bottom: 14px; align-items: flex-start; }
+        .section-head div p { margin-bottom: 0; color: var(--muted); font-size: 13px; }
+        .table-wrap { width: 100%; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border-bottom: 1px solid var(--line); padding: 11px 10px; text-align: left; vertical-align: middle; }
+        th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; }
+        td { font-size: 14px; }
+        td input { min-width: 160px; padding: 8px 10px; font-size: 13px; }
+        td button { padding: 7px 14px; font-size: 12px; }
+        .type-pill {
+            display: inline-block; border-radius: 6px; padding: 4px 8px;
+            color: white; font-size: 11px; font-weight: 800;
+            background: linear-gradient(135deg, var(--teal), var(--blue));
+        }
+        .type-pill.secret { background: linear-gradient(135deg, var(--coral), var(--amber)); }
+        .type-pill.boolean { background: linear-gradient(135deg, var(--blue), #7c3aed); }
+        td strong { display: block; font-size: 13px; }
+        td span.key-sub { color: var(--muted); font-size: 11px; }
+        .audit-section, .request-section { margin-top: 18px; }
+        .timeline { display: grid; gap: 10px; margin-top: 12px; }
+        .event { border-left: 4px solid var(--blue); padding: 12px 14px; background: var(--metric); border-radius: 8px; }
+        .event strong { display: block; font-size: 13px; margin-bottom: 4px; }
+        .event p { margin: 0 0 4px; font-size: 13px; color: var(--muted); }
+        .event span { color: var(--muted); font-size: 12px; }
+        .event .action-badge {
+            display: inline-block; border-radius: 5px; padding: 2px 7px;
+            font-size: 11px; font-weight: 800; color: white; margin-right: 6px;
+            background: var(--blue);
+        }
+        .action-create { background: var(--teal) !important; }
+        .action-update { background: var(--amber) !important; }
+        .action-delete { background: var(--coral) !important; }
+        .request-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 10px; margin-top: 14px; align-items: end;
+        }
+        .request-form button { height: 42px; }
+        .request-list { display: grid; gap: 10px; margin-top: 14px; }
+        .request-card { display: grid; gap: 8px; border: 1px solid var(--line); border-radius: 8px; padding: 14px; background: var(--soft); }
+        .request-card .card-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .request-card strong { font-size: 14px; }
+        .request-card p { margin: 0; font-size: 13px; }
+        .request-card .meta { color: var(--muted); font-size: 12px; }
+        .status-pill {
+            border-radius: 6px; padding: 4px 10px; color: white;
+            font-size: 11px; font-weight: 800; background: var(--muted);
+        }
+        .status-approved, .status-implemented { background: var(--teal) !important; }
+        .status-rejected { background: var(--coral) !important; }
+        .status-pending { background: var(--amber) !important; color: #333 !important; }
+        .status-deployed { background: var(--blue) !important; }
+        .status-draft { background: var(--muted) !important; }
+        .risk-high { color: var(--coral); font-weight: 700; }
+        .risk-medium { color: var(--amber); font-weight: 700; }
+        .risk-low { color: var(--teal); font-weight: 700; }
+        .request-actions { display: flex; gap: 8px; margin-top: 4px; }
+        .request-actions .btn-approve { background: linear-gradient(135deg, var(--teal), #067a6e); }
+        .request-actions .btn-reject { background: var(--muted); }
+        .error { color: var(--coral); font-weight: 800; }
+        .success-toast {
+            position: fixed; bottom: 24px; right: 24px; z-index: 999;
+            background: var(--teal); color: white; border-radius: 10px;
+            padding: 14px 20px; font-weight: 700; font-size: 14px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+            animation: slideIn 0.25s ease;
+        }
+        @keyframes slideIn { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .empty-state { color: var(--muted); font-size: 14px; text-align: center; padding: 24px; }
+        @media (max-width: 900px) {
+            .metrics, .workspace, .request-form { grid-template-columns: 1fr; }
+            .topbar, .section-head { align-items: flex-start; flex-direction: column; }
+            .user-chip { align-items: stretch; flex-wrap: wrap; justify-content: flex-start; }
+        }
+    </style>
+</head>
+<body data-theme="galaxy">
+<main class="shell">
+ 
+    <!-- LOGIN PANEL -->
+    <section class="login-panel" id="loginPanel">
+        <div class="theme-row">
+            <span>Theme</span>
+            <select class="themeSelect" aria-label="Theme selector">
+                <option value="light">Light</option>
+                <option value="ocean">Ocean</option>
+                <option value="sunset">Sunset</option>
+                <option value="galaxy" selected>Galaxy</option>
+                <option value="dark">Dark</option>
+            </select>
+        </div>
+        <div class="brand-block">
+            <span class="logo-mark">SC</span>
+            <div>
+                <p class="eyebrow">DBMS Project</p>
+                <h1>Settings Configuration Console</h1>
+            </div>
+        </div>
+        <p class="intro">Securely manage application settings, environment profiles, and configuration audit trails through a JWT-protected gateway.</p>
+        <div class="login-form">
+            <label>Email
+                <input id="email" type="email" value="admin@configui.local">
+            </label>
+            <label>Password
+                <input id="password" type="password" value="admin123">
+            </label>
+            <button id="loginBtn">Sign in</button>
+            <p class="hint">Demo accounts: admin@configui.local / admin123 &nbsp;|&nbsp; manager@configui.local / manager123</p>
+        </div>
+    </section>
+ 
+    <!-- APP PANEL -->
+    <section class="app-panel hidden" id="appPanel">
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">Configuration Management</p>
+                <h2>Operations Dashboard</h2>
+            </div>
+            <div class="user-chip">
+                <span id="userName">Admin</span>
+                <select class="themeSelect" aria-label="Theme selector">
+                    <option value="light">Light</option>
+                    <option value="ocean">Ocean</option>
+                    <option value="sunset">Sunset</option>
+                    <option value="galaxy">Galaxy</option>
+                    <option value="dark">Dark</option>
+                </select>
+                <button id="logoutBtn">Logout</button>
+            </div>
+        </header>
+ 
+        <!-- METRICS -->
+        <section class="metrics">
+            <article><span id="applicationCount">0</span><p>Applications</p></article>
+            <article><span id="profileCount">0</span><p>Profiles</p></article>
+            <article><span id="settingCount">0</span><p>Settings</p></article>
+            <article><span id="auditCount">0</span><p>Audit Events</p></article>
+            <article><span id="changeRequestCount">0</span><p>Change Requests</p></article>
+        </section>
+ 
+        <!-- WORKSPACE -->
+        <section class="workspace">
+            <aside class="side-panel">
+                <h3>Applications</h3>
+                <div id="applicationsList" class="list"></div>
+                <h3>Profiles</h3>
+                <div id="profilesList" class="list compact"></div>
+            </aside>
+ 
+            <section class="main-grid">
+                <div class="section-head">
+                    <div>
+                        <h3>Setting Values</h3>
+                        <p>Validated updates are routed through FastAPI and committed by Spring Boot.</p>
+                    </div>
+                    <button id="refreshBtn">↺ Refresh</button>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Key</th>
+                                <th>Application</th>
+                                <th>Environment</th>
+                                <th>Type</th>
+                                <th>Value</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="settingsTable"></tbody>
+                    </table>
+                </div>
+            </section>
+        </section>
+ 
+        <!-- AUDIT TRAIL -->
+        <section class="audit-section">
+            <div class="section-head">
+                <div>
+                    <h3>Audit Trail</h3>
+                    <p>Every configuration mutation is stored as an append-only audit record.</p>
+                </div>
+            </div>
+            <div id="auditTimeline" class="timeline"></div>
+        </section>
+ 
+        <!-- CHANGE REQUESTS -->
+        <section class="request-section">
+            <div class="section-head">
+                <div>
+                    <h3>Change Requests</h3>
+                    <p>Stored in MongoDB through the Node.js backend and proxied by FastAPI.</p>
+                </div>
+            </div>
+            <div class="request-form">
+                <input id="requestTitle" placeholder="Request title">
+                <input id="requestApplication" placeholder="Application code" value="BILLING">
+                <input id="requestSetting" placeholder="Setting key" value="invoice.batch.size">
+                <input id="requestValue" placeholder="Requested value">
+                <input id="requestReason" placeholder="Business reason">
+                <button id="createRequestBtn">Create</button>
+            </div>
+            <div id="changeRequestsList" class="request-list"></div>
+        </section>
+    </section>
+ 
+</main>
+ 
+<script>
+// ─── SEED DATA (from database/seed.sql) ──────────────────────────────────────
+ 
+const USERS = [
+    { user_id: 1, full_name: 'Aarav Sharma',  email: 'admin@configui.local',   role: 'ADMIN',          password: 'admin123' },
+    { user_id: 2, full_name: 'Maya Iyer',      email: 'manager@configui.local', role: 'CONFIG_MANAGER', password: 'manager123' },
+    { user_id: 3, full_name: 'Rohan Mehta',    email: 'viewer@configui.local',  role: 'VIEWER',         password: 'viewer123' },
+];
+ 
+const APPLICATIONS = [
+    { application_id: 1, app_code: 'BILLING', app_name: 'Billing Service',    owner: 'Aarav Sharma',  description: 'Payment and invoice configuration' },
+    { application_id: 2, app_code: 'NOTIFY',  app_name: 'Notification Hub',   owner: 'Maya Iyer',     description: 'Email, SMS, and push delivery settings' },
+];
+ 
+const ENVIRONMENTS = [
+    { environment_id: 1, environment_code: 'DEV',  environment_name: 'Development',      risk_level: 'LOW' },
+    { environment_id: 2, environment_code: 'QA',   environment_name: 'Quality Assurance', risk_level: 'MEDIUM' },
+    { environment_id: 3, environment_code: 'PROD', environment_name: 'Production',        risk_level: 'HIGH' },
+];
+ 
+const PROFILES = [
+    { profile_id: 1, application_id: 1, environment_id: 1, profile_name: 'Billing DEV Active',  status: 'DRAFT',    created_by: 1, app_name: 'Billing Service',  environment_code: 'DEV',  environment_name: 'Development',      risk_level: 'LOW' },
+    { profile_id: 2, application_id: 1, environment_id: 3, profile_name: 'Billing PROD Stable', status: 'DEPLOYED', created_by: 1, app_name: 'Billing Service',  environment_code: 'PROD', environment_name: 'Production',        risk_level: 'HIGH' },
+    { profile_id: 3, application_id: 2, environment_id: 2, profile_name: 'Notify QA Candidate', status: 'APPROVED', created_by: 2, app_name: 'Notification Hub', environment_code: 'QA',   environment_name: 'Quality Assurance', risk_level: 'MEDIUM' },
+];
+ 
+const SETTING_DEFINITIONS = [
+    { setting_id: 1, application_id: 1, setting_key: 'jwt.expiry.minutes',   display_name: 'JWT Expiry Minutes',    data_type: 'NUMBER',  is_required: true, default_value: '45',                          help_text: 'Controls session validity for billing admins.' },
+    { setting_id: 2, application_id: 1, setting_key: 'invoice.batch.size',   display_name: 'Invoice Batch Size',    data_type: 'NUMBER',  is_required: true, default_value: '500',                         help_text: 'Maximum invoices processed in a worker batch.' },
+    { setting_id: 3, application_id: 1, setting_key: 'payment.gateway.url',  display_name: 'Payment Gateway URL',   data_type: 'STRING',  is_required: true, default_value: 'https://sandbox.payments.local', help_text: 'Payment provider endpoint.' },
+    { setting_id: 4, application_id: 2, setting_key: 'sms.retry.count',      display_name: 'SMS Retry Count',       data_type: 'NUMBER',  is_required: true, default_value: '3',                           help_text: 'Number of retry attempts for failed SMS delivery.' },
+    { setting_id: 5, application_id: 2, setting_key: 'email.provider.api_key', display_name: 'Email Provider API Key', data_type: 'SECRET', is_required: true, default_value: 'masked',                    help_text: 'Stored as encrypted value in production.' },
+];
+ 
+// In-memory setting values (mutable)
+let SETTING_VALUES = [
+    { value_id: 1, profile_id: 1, setting_id: 1, setting_value: '60',                             is_encrypted: false, updated_by: 1, updated_at: '2026-06-10T09:00:00Z' },
+    { value_id: 2, profile_id: 1, setting_id: 2, setting_value: '250',                            is_encrypted: false, updated_by: 1, updated_at: '2026-06-10T09:05:00Z' },
+    { value_id: 3, profile_id: 1, setting_id: 3, setting_value: 'https://sandbox.payments.local', is_encrypted: false, updated_by: 1, updated_at: '2026-06-10T09:10:00Z' },
+    { value_id: 4, profile_id: 2, setting_id: 1, setting_value: '30',                             is_encrypted: false, updated_by: 1, updated_at: '2026-06-11T14:00:00Z' },
+    { value_id: 5, profile_id: 2, setting_id: 2, setting_value: '1000',                           is_encrypted: false, updated_by: 1, updated_at: '2026-06-11T14:10:00Z' },
+    { value_id: 6, profile_id: 2, setting_id: 3, setting_value: 'https://payments.company.com',   is_encrypted: false, updated_by: 1, updated_at: '2026-06-11T14:20:00Z' },
+    { value_id: 7, profile_id: 3, setting_id: 4, setting_value: '5',                              is_encrypted: false, updated_by: 2, updated_at: '2026-06-12T11:00:00Z' },
+    { value_id: 8, profile_id: 3, setting_id: 5, setting_value: '••••••••',                       is_encrypted: true,  updated_by: 2, updated_at: '2026-06-12T11:05:00Z' },
+];
+ 
+let AUDIT_LOGS = [
+    { audit_id: 1, actor_user_id: 1, action_type: 'CREATE', entity_name: 'configuration_profile', entity_id: 2, old_value: null,  new_value: 'Billing PROD Stable',     source_ip: '127.0.0.1', created_at: '2026-06-11T14:00:00Z' },
+    { audit_id: 2, actor_user_id: 2, action_type: 'UPDATE', entity_name: 'setting_value',         entity_id: 7, old_value: '3',   new_value: '5',                       source_ip: '127.0.0.1', created_at: '2026-06-12T11:00:00Z' },
+    { audit_id: 3, actor_user_id: 1, action_type: 'CREATE', entity_name: 'application',           entity_id: 1, old_value: null,  new_value: 'Billing Service',         source_ip: '10.0.0.5',  created_at: '2026-06-09T08:30:00Z' },
+    { audit_id: 4, actor_user_id: 1, action_type: 'UPDATE', entity_name: 'setting_value',         entity_id: 5, old_value: '500', new_value: '1000',                    source_ip: '127.0.0.1', created_at: '2026-06-11T14:10:00Z' },
+    { audit_id: 5, actor_user_id: 2, action_type: 'CREATE', entity_name: 'configuration_profile', entity_id: 3, old_value: null,  new_value: 'Notify QA Candidate',     source_ip: '10.0.0.8',  created_at: '2026-06-12T10:00:00Z' },
+];
+ 
+let CHANGE_REQUESTS = [
+    { id: 'cr-001', title: 'Increase batch size for Black Friday', applicationCode: 'BILLING',  settingKey: 'invoice.batch.size',    requestedValue: '2000', reason: 'Expected 4x volume during sale event', status: 'PENDING',  requestedBy: { name: 'Maya Iyer' },   createdAt: '2026-06-13T10:00:00Z' },
+    { id: 'cr-002', title: 'Reduce JWT session timeout for compliance', applicationCode: 'BILLING', settingKey: 'jwt.expiry.minutes',  requestedValue: '15',   reason: 'Security audit recommendation Q2 2026',  status: 'APPROVED', requestedBy: { name: 'Rohan Mehta' }, createdAt: '2026-06-12T14:00:00Z', decisionNote: 'Approved per security policy' },
+    { id: 'cr-003', title: 'Increase SMS retry on NOTIFY QA', applicationCode: 'NOTIFY',   settingKey: 'sms.retry.count',       requestedValue: '7',    reason: 'QA tests showing intermittent failures',  status: 'REJECTED', requestedBy: { name: 'Maya Iyer' },   createdAt: '2026-06-11T09:00:00Z', decisionNote: 'Exceeds max retry policy' },
+];
+ 
+// ─── API CONFIG ───────────────────────────────────────────────────────────────
+const GATEWAY = 'http://localhost:8000';
+let authToken = null;  // JWT from the real FastAPI gateway
+ 
+// ─── API HELPERS ──────────────────────────────────────────────────────────────
+async function apiCall(method, path, body) {
+    const opts = {
+        method,
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${authToken}` }
+    };
+    if (body) opts.body = JSON.stringify(body);
+    const res = await fetch(`${GATEWAY}${path}`, opts);
+    if (!res.ok) {
+        const err = await res.json().catch(() => ({ detail: res.statusText }));
+        throw new Error(err.detail || res.statusText);
+    }
+    if (res.status === 204) return null;
+    return res.json();
+}
+ 
+async function loadChangeRequestsFromAPI() {
+    try {
+        const data = await apiCall('GET', '/api/change-requests');
+        // Normalise MongoDB _id → id and timestamps
+        CHANGE_REQUESTS = data.map(r => ({
+            ...r,
+            id: r.id || r._id,
+            createdAt: r.createdAt || r.created_at,
+        }));
+        renderChangeRequests();
+        document.getElementById('changeRequestCount').textContent = CHANGE_REQUESTS.length;
+    } catch (e) {
+        console.warn('Could not load change requests from API:', e.message);
+    }
+}
+ 
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let currentUser = null;
+let nextAuditId = 6;
+let nextCrId = 4;
+ 
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
+function getUser(id)   { return USERS.find(u => u.user_id === id) || {}; }
+function getApp(id)    { return APPLICATIONS.find(a => a.application_id === id) || {}; }
+function getEnv(id)    { return ENVIRONMENTS.find(e => e.environment_id === id) || {}; }
+function getProfile(id){ return PROFILES.find(p => p.profile_id === id) || {}; }
+function getDef(id)    { return SETTING_DEFINITIONS.find(s => s.setting_id === id) || {}; }
+ 
+function addAudit(actorId, actionType, entityName, entityId, oldValue, newValue) {
+    AUDIT_LOGS.unshift({
+        audit_id: nextAuditId++,
+        actor_user_id: actorId,
+        action_type: actionType,
+        entity_name: entityName,
+        entity_id: entityId,
+        old_value: oldValue,
+        new_value: newValue,
+        source_ip: '127.0.0.1',
+        created_at: new Date().toISOString(),
+    });
+    renderAudit();
+    document.getElementById('auditCount').textContent = AUDIT_LOGS.length;
+}
+ 
+function toast(msg, isError = false) {
+    const el = document.createElement('div');
+    el.className = 'success-toast';
+    if (isError) el.style.background = 'var(--coral)';
+    el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 3000);
+}
+ 
+function applyTheme(theme) {
+    document.body.dataset.theme = theme;
+    localStorage.setItem('sc-theme', theme);
+    document.querySelectorAll('.themeSelect').forEach(s => s.value = theme);
+}
+ 
+// ─── RENDER FUNCTIONS ─────────────────────────────────────────────────────────
+ 
+function renderApplications() {
+    document.getElementById('applicationsList').innerHTML = APPLICATIONS.map(app => `
+        <article class="list-item">
+            <strong>${app.app_name}</strong>
+            <span>${app.app_code} · Owner: ${app.owner}</span>
+            <p>${app.description}</p>
+        </article>
+    `).join('');
+}
+ 
+function renderProfiles() {
+    document.getElementById('profilesList').innerHTML = PROFILES.map(p => `
+        <article class="list-item">
+            <strong>${p.profile_name}</strong>
+            <span>${p.environment_name} · <span class="status-pill status-${p.status.toLowerCase()}">${p.status}</span> · <span class="risk-${p.risk_level.toLowerCase()}">${p.risk_level}</span></span>
+        </article>
+    `).join('');
+}
+ 
+function renderSettings() {
+    const rows = SETTING_VALUES.map(sv => {
+        const def = getDef(sv.setting_id);
+        const profile = getProfile(sv.profile_id);
+        const app = getApp(profile.application_id);
+        const env = getEnv(profile.environment_id);
+        const typeClass = def.data_type === 'SECRET' ? 'secret' : def.data_type === 'BOOLEAN' ? 'boolean' : '';
+        const displayVal = sv.is_encrypted ? '••••••••' : sv.setting_value;
+        return `
+            <tr>
+                <td><strong>${def.setting_key}</strong><span class="key-sub">${def.display_name}</span></td>
+                <td>${app.app_name || '—'}</td>
+                <td>${env.environment_code || '—'}</td>
+                <td><span class="type-pill ${typeClass}">${def.data_type}</span></td>
+                <td><input id="val-${sv.value_id}" value="${displayVal.replace(/"/g, '&quot;')}" ${sv.is_encrypted ? 'type="password"' : ''}></td>
+                <td><button class="save-btn" data-vid="${sv.value_id}" data-old="${sv.setting_value}">Save</button></td>
+            </tr>
+        `;
+    });
+    document.getElementById('settingsTable').innerHTML = rows.join('');
+ 
+    document.querySelectorAll('.save-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const vid = Number(btn.dataset.vid);
+            const oldVal = btn.dataset.old;
+            const newVal = document.getElementById(`val-${vid}`).value.trim();
+            if (!newVal) { toast('Value cannot be empty', true); return; }
+            const sv = SETTING_VALUES.find(s => s.value_id === vid);
+            if (sv) {
+                sv.setting_value = newVal;
+                sv.updated_at = new Date().toISOString();
+                sv.updated_by = currentUser.user_id;
+            }
+            const def = getDef(sv.setting_id);
+            addAudit(currentUser.user_id, 'UPDATE', 'setting_value', vid, oldVal, newVal);
+            btn.dataset.old = newVal;
+            toast(`✓ Saved ${def.setting_key}`);
+        });
+    });
+}
+ 
+function renderAudit() {
+    document.getElementById('auditTimeline').innerHTML = AUDIT_LOGS.slice(0, 10).map(ev => {
+        const actor = getUser(ev.actor_user_id);
+        const actionClass = 'action-' + ev.action_type.toLowerCase();
+        const ts = new Date(ev.created_at).toLocaleString();
+        return `
+            <article class="event">
+                <strong><span class="action-badge ${actionClass}">${ev.action_type}</span>${ev.entity_name}</strong>
+                <p>${ev.new_value || ev.old_value || 'No value recorded'}</p>
+                <span>${actor.full_name || 'System'} · ${ts} · ${ev.source_ip}</span>
+            </article>
+        `;
+    }).join('');
+}
+ 
+function renderChangeRequests() {
+    document.getElementById('changeRequestCount').textContent = CHANGE_REQUESTS.length;
+    if (!CHANGE_REQUESTS.length) {
+        document.getElementById('changeRequestsList').innerHTML = '<p class="empty-state">No change requests yet. Create one below.</p>';
+        return;
+    }
+    document.getElementById('changeRequestsList').innerHTML = CHANGE_REQUESTS.map(req => {
+        const isAdmin = currentUser.role === 'ADMIN';
+        const pending = req.status === 'PENDING';
+        const actions = isAdmin && pending ? `
+            <div class="request-actions">
+                <button class="btn-approve" data-id="${req.id}" data-action="APPROVED">✓ Approve</button>
+                <button class="btn-reject" data-id="${req.id}" data-action="REJECTED">✗ Reject</button>
+            </div>
+        ` : req.decisionNote ? `<p class="meta">Decision: ${req.decisionNote}</p>` : '';
+        return `
+            <article class="request-card">
+                <div class="card-header">
+                    <strong>${req.title}</strong>
+                    <span class="status-pill status-${req.status.toLowerCase()}">${req.status}</span>
+                </div>
+                <p>${req.applicationCode} · <code>${req.settingKey}</code> → <strong>${req.requestedValue}</strong></p>
+                <p class="meta">${req.reason}</p>
+                <p class="meta">Requested by ${req.requestedBy?.name || 'Unknown'} · ${new Date(req.createdAt).toLocaleString()}</p>
+                ${actions}
+            </article>
+        `;
+    }).join('');
+ 
+    document.querySelectorAll('[data-action]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            const cr = CHANGE_REQUESTS.find(r => r.id === btn.dataset.id);
+            if (!cr) return;
+            const prev = cr.status;
+            const newStatus = btn.dataset.action;
+ 
+            if (authToken) {
+                try {
+                    await apiCall('PUT', `/api/change-requests/${cr.id}/status`, {
+                        status: newStatus,
+                        decisionNote: `${newStatus} from dashboard`
+                    });
+                } catch (e) {
+                    toast('API error: ' + e.message, true);
+                    return;
+                }
+            }
+ 
+            cr.status = newStatus;
+            cr.decisionNote = `${newStatus} from dashboard`;
+            addAudit(currentUser.user_id || 99, 'UPDATE', 'change_request', cr.id, prev, cr.status);
+            renderChangeRequests();
+            toast(`✓ Request ${cr.status.toLowerCase()}`);
+        });
+    });
+}
+ 
+function renderDashboard() {
+    document.getElementById('applicationCount').textContent = APPLICATIONS.length;
+    document.getElementById('profileCount').textContent = PROFILES.length;
+    document.getElementById('settingCount').textContent = SETTING_VALUES.length;
+    document.getElementById('auditCount').textContent = AUDIT_LOGS.length;
+    document.getElementById('changeRequestCount').textContent = CHANGE_REQUESTS.length;
+    renderApplications();
+    renderProfiles();
+    renderSettings();
+    renderAudit();
+    renderChangeRequests();
+}
+ 
+// ─── AUTH ─────────────────────────────────────────────────────────────────────
+ 
+function showApp(user) {
+    currentUser = user;
+    document.getElementById('loginPanel').classList.add('hidden');
+    document.getElementById('appPanel').classList.remove('hidden');
+    document.getElementById('userName').textContent = `${user.full_name} (${user.role})`;
+    renderDashboard();
+    // After showing UI, pull live change requests from MongoDB via API
+    if (authToken) {
+        loadChangeRequestsFromAPI();
+    }
+}
+ 
+function showLogin() {
+    currentUser = null;
+    document.getElementById('loginPanel').classList.remove('hidden');
+    document.getElementById('appPanel').classList.add('hidden');
+}
+ 
+// ─── EVENTS ──────────────────────────────────────────────────────────────────
+ 
+document.getElementById('loginBtn').addEventListener('click', async () => {
+    const email = document.getElementById('email').value.trim();
+    const pass  = document.getElementById('password').value;
+ 
+    // Try the real FastAPI gateway first
+    try {
+        const res = await fetch(`${GATEWAY}/auth/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password: pass })
+        });
+        if (res.ok) {
+            const data = await res.json();
+            authToken = data.accessToken;
+            // Build a user object compatible with the rest of the UI
+            const localUser = USERS.find(u => u.email === email.toLowerCase());
+            const user = localUser
+                ? { ...localUser, role: data.user.role, full_name: data.user.name }
+                : { user_id: 99, full_name: data.user.name, email: data.user.email, role: data.user.role };
+            showApp(user);
+            return;
+        }
+        const err = await res.json().catch(() => ({}));
+        toast(err.detail || 'Invalid email or password', true);
+    } catch (_) {
+        // Gateway unreachable — fall back to local mock auth
+        const user = USERS.find(u => u.email === email && u.password === pass);
+        if (!user) { toast('Invalid email or password', true); return; }
+        authToken = null;
+        showApp(user);
+    }
+});
+ 
+// Allow Enter key on login inputs
+['email', 'password'].forEach(id => {
+    document.getElementById(id).addEventListener('keydown', e => {
+        if (e.key === 'Enter') document.getElementById('loginBtn').click();
+    });
+});
+ 
+document.getElementById('logoutBtn').addEventListener('click', showLogin);
+document.getElementById('refreshBtn').addEventListener('click', () => {
+    renderDashboard();
+    if (authToken) {
+        loadChangeRequestsFromAPI().then(() => toast('✓ Dashboard refreshed'));
+    } else {
+        toast('✓ Dashboard refreshed');
+    }
+});
+ 
+document.getElementById('createRequestBtn').addEventListener('click', async () => {
+    const title   = document.getElementById('requestTitle').value.trim();
+    const appCode = document.getElementById('requestApplication').value.trim();
+    const key     = document.getElementById('requestSetting').value.trim();
+    const val     = document.getElementById('requestValue').value.trim();
+    const reason  = document.getElementById('requestReason').value.trim();
+    if (!title || !appCode || !key || !val || !reason) { toast('Please fill in all fields', true); return; }
+ 
+    if (authToken) {
+        // Send to real MongoDB via FastAPI → Node.js
+        try {
+            const created = await apiCall('POST', '/api/change-requests', {
+                title, applicationCode: appCode, settingKey: key,
+                requestedValue: val, reason
+            });
+            const cr = {
+                ...created,
+                id: created.id || created._id,
+                createdAt: created.createdAt || created.created_at,
+                requestedBy: created.requestedBy || { name: currentUser.full_name },
+            };
+            CHANGE_REQUESTS.unshift(cr);
+            toast('✓ Change request saved to MongoDB');
+        } catch (e) {
+            toast('API error: ' + e.message, true);
+            return;
+        }
+    } else {
+        // Fallback: local only
+        const cr = {
+            id: `cr-00${++nextCrId}`,
+            title, applicationCode: appCode, settingKey: key,
+            requestedValue: val, reason, status: 'PENDING',
+            requestedBy: { name: currentUser.full_name },
+            createdAt: new Date().toISOString(),
+        };
+        CHANGE_REQUESTS.unshift(cr);
+        toast('✓ Change request created (local only — gateway offline)');
+    }
+ 
+    addAudit(currentUser.user_id || 99, 'CREATE', 'change_request', CHANGE_REQUESTS[0].id, null, title);
+    document.getElementById('requestTitle').value = '';
+    document.getElementById('requestValue').value = '';
+    document.getElementById('requestReason').value = '';
+    renderChangeRequests();
+});
+ 
+document.querySelectorAll('.themeSelect').forEach(sel => {
+    sel.addEventListener('change', e => applyTheme(e.target.value));
+});
+ 
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+applyTheme(localStorage.getItem('sc-theme') || 'galaxy');
+</script>
+</body>
+</html>
+ 

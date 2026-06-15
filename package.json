@@ -1,0 +1,12 @@
+﻿{
+  "name": "settings-config-frontend",
+  "version": "1.0.0",
+  "description": "Settings Configuration Management UI - Frontend",
+  "scripts": {
+    "dev": "npx serve . -p 5500 --no-clipboard",
+    "start": "npx serve . -p 5500 --no-clipboard"
+  },
+  "devDependencies": {
+    "serve": "^14.2.4"
+  }
+}
